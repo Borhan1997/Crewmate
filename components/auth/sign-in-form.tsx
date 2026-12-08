@@ -2,13 +2,13 @@
 
 import { useSignIn } from "@clerk/nextjs";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { CodeForm } from "@/components/auth/code-form";
+import { DemoRequestSheet } from "@/components/auth/demo-request-sheet";
 import { CredentialsFields } from "@/components/auth/credentials-fields";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
@@ -100,16 +100,17 @@ export function SignInForm() {
       title="Welcome back"
       description="Sign in to your Crewmate account."
       footer={
-        <>
-          New here?{" "}
-          <Link href="/sign-up" className="text-foreground underline-offset-4 hover:underline">
-            Create an account
-          </Link>
-        </>
+        <span className="flex flex-col items-center gap-4">
+          <span aria-disabled="true" className="cursor-not-allowed text-muted-foreground/60">
+            New here? Create an account
+          </span>
+          <DemoRequestSheet />
+        </span>
       }
     >
       <div className="flex flex-col gap-6">
         <GoogleButton
+          disabled
           start={() =>
             signIn.sso({ strategy: "oauth_google", redirectUrl: "/home", redirectCallbackUrl: "/sso-callback" })
           }

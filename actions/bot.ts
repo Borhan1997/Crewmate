@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { nanoid } from "nanoid";
 
 import { db } from "@/db";
+import { assertTrialActive } from "@/lib/trial";
 import { createSandbox, deleteSandbox } from "@/lib/daytona";
 import {
   type BotInput,
@@ -18,6 +19,7 @@ import {
 export async function createBot(input: BotInput) {
   const { isAuthenticated, userId } = await auth();
   if (!isAuthenticated) throw new Error("Unauthorized");
+  await assertTrialActive();
 
   const data = botInsertSchema.parse(input);
 

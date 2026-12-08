@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { index, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { nanoid } from "nanoid";
 import { z } from "zod";
@@ -20,6 +20,26 @@ export const bots = pgTable(
   },
   (table) => [index("bots_user_id_idx").on(table.userId)],
 );
+
+export const demoRequestRole = pgEnum("demo_request_role", ["recruiter", "other"]);
+
+export const demoRequests = pgTable("demo_requests", {
+  id: text("id").primaryKey().$defaultFn(() => nanoid()),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  role: demoRequestRole("role").notNull(),
+  message: text("message"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/** Demo trial limits per user. `credits`/`endsAt` are null for unlimited accounts. */
+export const trials = pgTable("trials", {
+  userId: text("user_id").primaryKey(),
+  credits: integer("credits"),
+  creditsUsed: integer("credits_used").notNull().default(0),
+  endsAt: timestamp("ends_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
 
 export const chatKind = pgEnum("chat_kind", ["direct", "group"]);
 
@@ -94,3 +114,18 @@ export const groupChatInsertSchema = createInsertSchema(chats)
   });
 
 export type GroupChatInput = z.infer<typeof groupChatInsertSchema>;
+
+export const demoRequestInsertSchema = createInsertSchema(demoRequests, {
+  name: (schema) =>
+    schema.trim().min(1, "Enter your name").max(80, "Keep it under 80 characters"),
+  email: (schema) =>
+    schema
+      .trim()
+      .min(1, "Enter your email address")
+      .max(200, "Keep it under 200 characters")
+      .pipe(z.email("Enter a valid email address")),
+  message: (schema) =>
+    schema.trim().max(1000, "Keep it under 1000 characters").nullish(),
+}).omit({ id: true, createdAt: true });
+
+export type DemoRequestInput = z.infer<typeof demoRequestInsertSchema>;

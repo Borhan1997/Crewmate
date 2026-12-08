@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { requireActiveTrial } from "@/lib/trial";
 import { getBots, getSidebarChats } from "@/queries/bots";
 
 export default async function DashboardLayout({
@@ -9,6 +10,7 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await requireActiveTrial();
   const [chats, bots, cookieStore] = await Promise.all([
     getSidebarChats(),
     getBots(),

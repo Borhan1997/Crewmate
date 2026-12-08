@@ -119,7 +119,7 @@ function ChatView({
   transport: ReturnType<typeof useTriggerChatTransport<typeof crewmateChat>>;
 }) {
   const router = useRouter();
-  const { messages, sendMessage, status, stop } = useChat<ChatMessage>({
+  const { messages, sendMessage, status, stop, error } = useChat<ChatMessage>({
     id: chatId,
     messages: initialMessages,
     transport,
@@ -230,6 +230,11 @@ function ChatView({
         <ConversationScrollButton />
       </Conversation>
       <div className="mx-auto w-full max-w-3xl p-4">
+        {error && (
+          <p className="pb-2 text-base text-destructive">
+            {error.message || "Something went wrong. Try again."}
+          </p>
+        )}
         <PromptInput onSubmit={handleSubmit}>
           <PromptInputBody>
             <PromptInputTextarea placeholder="Send a message..." />
