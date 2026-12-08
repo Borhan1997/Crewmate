@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { bots, chatMembers, chats } from "@/db/schema";
 import { botSystemPrompt } from "@/lib/bot-prompt";
 import { lastMessagePreview } from "@/lib/chat-preview";
+import { spendCredit } from "@/lib/trial-credits";
 import { activeBotId, createChatTools, startTurn } from "@/lib/chat-tools";
 
 function loadMembers(chatId: string) {
@@ -51,6 +52,9 @@ export const crewmateChat = chat.agent({
   onTurnStart: ({ chatId, uiMessages }) => saveLastMessage(chatId, uiMessages),
   onTurnComplete: ({ chatId, uiMessages }) => saveLastMessage(chatId, uiMessages),
   run: async ({ chatId, clientData, messages, tools, signal, streamText }) => {
+    // One credit per message; throws once the demo trial is over.
+    await spendCredit(chatId);
+
     const botId = clientData?.botId;
     const members = await loadMembers(chatId);
     const first = botId ? members.find((m) => m.id === botId) : members[0];

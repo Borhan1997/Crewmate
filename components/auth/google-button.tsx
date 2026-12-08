@@ -9,7 +9,9 @@ import { toast } from "@/components/ui/toast";
 /** Starts Clerk's Google OAuth flow; `start` is the hook's `sso` call. */
 export function GoogleButton({
   start,
+  disabled = false,
 }: {
+  disabled?: boolean;
   start: () => Promise<{ error: { message: string } | null }>;
 }) {
   const [pending, setPending] = useState(false);
@@ -29,7 +31,7 @@ export function GoogleButton({
   }
 
   return (
-    <Button type="button" variant="outline" size="lg" className="w-full" onClick={onClick} disabled={pending}>
+    <Button type="button" variant="outline" size="lg" className="w-full" onClick={onClick} disabled={pending || disabled}>
       {pending && <Spinner data-icon="inline-start" />}
       Continue with Google
     </Button>

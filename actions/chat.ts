@@ -14,6 +14,7 @@ import {
   chats,
   groupChatInsertSchema,
 } from "@/db/schema";
+import { assertTrialActive } from "@/lib/trial";
 import { getChat } from "@/queries/chats";
 
 /** Throws unless the chat belongs to the signed-in user. */
@@ -21,6 +22,7 @@ async function assertChatOwner(chatId: string) {
   const { isAuthenticated } = await clerkAuth();
   if (!isAuthenticated || !(await getChat(chatId)))
     throw new Error("Unauthorized");
+  await assertTrialActive();
 }
 
 const startSession = chat.createStartSessionAction("crewmate-chat");
@@ -53,6 +55,7 @@ export async function loadTranscript(
 export async function createGroupChat(input: GroupChatInput) {
   const { isAuthenticated, userId } = await clerkAuth();
   if (!isAuthenticated) throw new Error("Unauthorized");
+  await assertTrialActive();
 
   const data = groupChatInsertSchema.parse(input);
   const botIds = [...new Set(data.botIds)];
